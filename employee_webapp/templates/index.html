@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Employee Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 980px;
+            margin: 28px auto;
+            background: white;
+            padding: 22px;
+            box-shadow: 0 0 18px rgba(0,0,0,0.08);
+            border-radius: 10px;
+        }
+        h1 {
+            text-align: center;
+            color: #2f3b52;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #444;
+            border-left: 5px solid #5b8ef3;
+            padding-left: 10px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+        form input {
+            padding: 8px;
+            width: 240px;
+            margin: 6px 6px 6px 0;
+            border: 1px solid #d1d7e0;
+            border-radius: 4px;
+        }
+        form input[type="number"] { width: 120px; }
+        .controls { margin-top: 8px; }
+        button {
+            padding: 8px 15px;
+            background: #5b8ef3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+        button:hover { background: #3b6fdc; }
+        .btn-link{
+            display: inline-block;
+            padding: 8px 15px;
+            background: #5b8ef3;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 6px;
+        }
+        .btn-link:hover{ background:#3b6fdc; }
+        hr {
+            margin: 20px 0;
+            border: 0;
+            border-top: 1px solid #eee;
+        }
+        .result-box {
+            background: #eef3ff;
+            padding: 12px;
+            border-left: 5px solid #5b8ef3;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+        .flash-list { margin: 0; padding: 0; list-style: none; }
+        .flash-list li { padding: 6px 0; color: #1a3b73; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        table th, table td {
+            padding: 10px;
+            border: 1px solid #e0e6f0;
+            text-align: left;
+        }
+        table th {
+            background: #587edf;
+            color: white;
+        }
+        .empty-note { color: #666; font-style: italic; padding: 8px 0; }
+
+        /* responsive */
+        @media (max-width: 720px){
+            form input { width: 100%; display: block; }
+            form input[type="number"] { width: 100%; }
+            .container { padding: 14px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Employee Management System</h1>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="result-box">
+              <ul class="flash-list">
+                {% for msg in messages %}
+                  <li>{{ msg }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Add Employee -->
+        <h2>Add / Update Employee</h2>
+        <form action="/add" method="POST">
+            <input name="id" placeholder="Employee ID (required)" required>
+            <input name="name" placeholder="Full Name (required)" required><br>
+            <input name="department" placeholder="Department">
+            <input name="age" type="number" placeholder="Age"><br>
+            <div class="controls">
+                <button type="submit">Save Employee</button>
+            </div>
+        </form>
+
+        <hr>
+
+        <!-- Search -->
+        <h2>Search Employee</h2>
+        <form action="/search" method="POST">
+            <input name="search_id" placeholder="Enter ID" required>
+            <button type="submit">Search</button>
+        </form>
+
+        {% if search_result is not none %}
+            <div class="result-box">
+                <h3>Search Result</h3>
+                {% if search_result|length == 0 %}
+                    <p class="empty-note">No results found for that ID.</p>
+                {% else %}
+                    <table>
+                        <tr><th>ID</th><th>Name</th><th>Department</th><th>Age</th></tr>
+                        {% for row in search_result %}
+                        <tr>
+                            <td>{{ row[0] }}</td>
+                            <td>{{ row[1] }}</td>
+                            <td>{{ row[2] }}</td>
+                            <td>{{ row[3] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <hr>
+
+        <!-- Delete -->
+        <h2>Delete Employee</h2>
+        <form action="/delete" method="POST">
+            <input name="delete_id" placeholder="Enter ID to delete" required>
+            <button type="submit">Delete</button>
+        </form>
+
+        <hr>
+
+        <!-- Prefix Search -->
+        <h2>Prefix Search</h2>
+        <form action="/prefix" method="POST">
+            <input name="prefix" placeholder="Prefix (e.g., EMP)" required>
+            <button type="submit">Search Prefix</button>
+        </form>
+
+        {% if prefix_result is not none %}
+            <div class="result-box">
+                <h3>Prefix Search Results</h3>
+                {% if prefix_result|length == 0 %}
+                    <p class="empty-note">No records match that prefix.</p>
+                {% else %}
+                    <table>
+                        <tr><th>ID</th><th>Name</th><th>Department</th><th>Age</th></tr>
+                        {% for row in prefix_result %}
+                        <tr>
+                            <td>{{ row[0] }}</td>
+                            <td>{{ row[1] }}</td>
+                            <td>{{ row[2] }}</td>
+                            <td>{{ row[3] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <hr>
+
+        <!-- View All -->
+        <h2>View All Employees</h2>
+        <a href="/all" class="btn-link">Load Employee List</a>
+
+        {% if all_employees is not none %}
+            {% if all_employees|length == 0 %}
+                <p class="empty-note">No employees in the database yet.</p>
+            {% else %}
+                <table>
+                    <tr><th>ID</th><th>Name</th><th>Department</th><th>Age</th></tr>
+                    {% for row in all_employees %}
+                    <tr>
+                        <td>{{ row[0] }}</td>
+                        <td>{{ row[1] }}</td>
+                        <td>{{ row[2] }}</td>
+                        <td>{{ row[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
